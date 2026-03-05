@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Therac-25 Club</title>
+  <meta name="description" content="Documenting cases where software bugs and human-machine interface failures caused human death. Software safety matters.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Therac-25 Club</h1>
+  <p>A catalog of incidents where software defects or human-machine interface failures directly or indirectly caused human death. These are not abstractions. Each entry represents real people who died because code was wrong.</p>
+</header>
+
+<div class="counter">
+  <div class="number">1,400+</div>
+  <div class="label">Known dead from the incidents documented below</div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#erebus">Mount Erebus</a>
+    <a href="#therac-25">Therac-25</a>
+    <a href="#patriot">Patriot Missile</a>
+    <a href="#lascad">LASCAD</a>
+    <a href="#china-airlines-140">China Airlines 140</a>
+    <a href="#chinook">Chinook ZD576</a>
+    <a href="#panama">Panama Radiotherapy</a>
+    <a href="#patriot-2003">Patriot Fratricide</a>
+    <a href="#helios-522">Helios 522</a>
+    <a href="#epinal">Epinal Radiotherapy</a>
+    <a href="#air-france-447">Air France 447</a>
+    <a href="#toyota">Toyota UA</a>
+    <a href="#wenzhou">Wenzhou Collision</a>
+    <a href="#a400m">A400M</a>
+    <a href="#uber">Uber AV</a>
+    <a href="#737-max">737 MAX</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<section class="incident" id="erebus">
+  <div class="incident-header">
+    <h2>Air New Zealand Flight 901, Mount Erebus</h2>
+    <div class="incident-meta">
+      <span>November 28, 1979</span>
+      <span>Ross Island, Antarctica</span>
+      <span class="deaths">257 dead</span>
+    </div>
+    <div class="tag">Navigation Computer Coordinate Error</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A sightseeing DC-10 flew directly into Mount Erebus, a 12,448-foot active volcano, because its navigation computer had been loaded with the wrong coordinates.</p>
+    <ul>
+      <li>The original 1977 route passed over Mount Erebus. When routes were computerized in 1978, a data entry error shifted a key waypoint 27 nautical miles west&mdash;inadvertently placing flights over the open water of McMurdo Sound instead. Crews flew this safer but incorrect route for fourteen months.</li>
+      <li>In the early hours before the fatal flight, Air New Zealand's navigation section &ldquo;corrected&rdquo; the coordinates back to what they believed was the original route&mdash;unknowingly shifting the flight path 27 nautical miles east, directly over Mount Erebus.</li>
+      <li>The crew was never informed of the coordinate change. They descended through cloud expecting to be over water, following a path the computer told them was safe.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>All 237 passengers and 20 crew were killed. Air New Zealand initially blamed the pilots. Justice Peter Mahon's Royal Commission found an &ldquo;orchestrated litany of lies&rdquo; by the airline to cover up the navigation error.</p>
+
+    <div class="lessons">
+      <p>When a navigation computer says you are safe, you trust it. A silent coordinate change, invisible to the crew, turned a routine sightseeing flight into a collision course. Data integrity in navigation systems is a life-or-death matter.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://en.wikipedia.org/wiki/Mount_Erebus_disaster">Wikipedia</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="therac-25">
+  <div class="incident-header">
+    <h2>Therac-25 Radiation Therapy Machine</h2>
+    <div class="incident-meta">
+      <span>1985&ndash;1987</span>
+      <span>Georgia, Ontario, Washington, Texas</span>
+      <span class="deaths">At least 6 overdosed, 2&ndash;6 dead</span>
+    </div>
+    <div class="tag">Race Condition / Integer Overflow</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>The Therac-25 was a computer-controlled linear accelerator for radiation therapy. Unlike its predecessors, it removed all hardware safety interlocks and relied entirely on software. Two bugs conspired to kill patients:</p>
+    <ul>
+      <li>A race condition allowed an experienced operator who edited parameters quickly (within ~8 seconds) to bypass a critical safety check. The machine would fire a high-current beam configured for X-ray production directly at the patient without the tungsten target in place&mdash;roughly 100 times the intended dose.</li>
+      <li>A counter overflow bug: a shared flag used <code>flag = flag + 1</code> instead of <code>flag = true</code>. Every 256th pass, it overflowed to zero, failing to detect the turntable was in the wrong position.</li>
+      <li>The machine displayed cryptic "MALFUNCTION" codes not explained in the manual. Operators routinely pressed proceed, unaware a massive overdose had occurred.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>At least six patients received massive radiation overdoses across four hospitals. At least two died directly from radiation injuries&mdash;both at the East Texas Cancer Center, one within weeks. Others suffered severe radiation burns, neurological damage, and chronic pain; total deaths linked to the incidents range from three to six.</p>
+
+    <div class="lessons">
+      <p>AECL, the manufacturer, initially denied the machine could overdose patients and blamed operators. Nancy Leveson and Clark Turner's 1993 investigation became the canonical case study in software safety. The Therac-25 taught us: software must never be the sole safety mechanism in life-critical systems.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.cs.columbia.edu/~junfeng/08fa-e6998/sched/readings/therac25.pdf">Leveson &amp; Turner, 1993</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="patriot">
+  <div class="incident-header">
+    <h2>Patriot Missile Failure, Dhahran</h2>
+    <div class="incident-meta">
+      <span>February 25, 1991</span>
+      <span>Dhahran, Saudi Arabia</span>
+      <span class="deaths">28 dead, 99 wounded</span>
+    </div>
+    <div class="tag">Fixed-Point Truncation Drift</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A Patriot missile battery failed to intercept an incoming Iraqi Scud missile. The root cause was a fixed-point arithmetic error in the weapon control computer.</p>
+    <ul>
+      <li>The system tracked time by counting tenths of a second, then multiplying by 0.1 to convert. But 0.1 cannot be represented exactly in the 24-bit fixed-point register, introducing a truncation error of ~0.000000095 seconds per tick.</li>
+      <li>After 100 hours of continuous operation, the accumulated error was ~0.34 seconds. At Scud speeds (~Mach 5), this shifted the tracking gate by ~687 meters. The Patriot looked in the wrong place and never found the missile.</li>
+      <li>Israeli forces had reported accuracy degradation after 8+ hours two weeks earlier. A software patch was in transit. It arrived at Dhahran on February 26&mdash;one day too late.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>The Scud struck a barracks. 28 U.S. Army soldiers were killed and 99 wounded.</p>
+
+    <div class="lessons">
+      <p>The canonical example of lethal numerical error. Cumulative truncation in a fixed-point register over a long-running system can be fatal. Known bugs must be patched with urgency proportional to risk.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.gao.gov/products/imtec-92-26">GAO Report IMTEC-92-26</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="lascad">
+  <div class="incident-header">
+    <h2>London Ambulance Service LASCAD Failure</h2>
+    <div class="incident-meta">
+      <span>October 26&ndash;27, 1992</span>
+      <span>London, England</span>
+      <span class="deaths">Estimated up to 30 dead</span>
+    </div>
+    <div class="tag">81 Known Bugs at Launch</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>The London Ambulance Service deployed a new Computer Aided Dispatch system that collapsed within 36 hours, causing catastrophic delays in emergency response across the entire city.</p>
+    <ul>
+      <li>The system went live with 81 known bugs. A memory leak in code handling incident records caused the file server to progressively slow and eventually fail.</li>
+      <li>The software could not handle invalid or incomplete data about ambulance positions. It generated duplicate and phantom calls, lost track of ambulance locations, and could not process corrections when crews pressed wrong buttons on their mobile terminals.</li>
+      <li>Response times increased catastrophically. Documented cases include an 11-year-old girl who died after waiting 53 minutes and a man who died of a heart attack after waiting two hours.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>The exact death toll was never officially established. The official inquiry acknowledged deaths but did not attribute a specific number; media and union estimates at the time suggested up to 30 people may have died due to delayed response. Individual cases were documented.</p>
+
+    <div class="lessons">
+      <p>Deploying safety-critical software with known bugs is gambling with lives. A dispatch system failure doesn't kill anyone directly&mdash;it kills by absence, by the ambulance that never arrives. The dead are invisible in the logs.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://en.wikipedia.org/wiki/LASCAD">Wikipedia</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="china-airlines-140">
+  <div class="incident-header">
+    <h2>China Airlines Flight 140</h2>
+    <div class="incident-meta">
+      <span>April 26, 1994</span>
+      <span>Nagoya Airport, Japan</span>
+      <span class="deaths">264 dead</span>
+    </div>
+    <div class="tag">Autopilot vs. Pilot Conflict</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>An Airbus A300-600R crashed during landing approach when the pilots and the autopilot entered a physical tug-of-war for control of the aircraft.</p>
+    <ul>
+      <li>The copilot accidentally triggered the Go-Around lever, engaging go-around thrust. Moments later, attempting to regain the glideslope, he inadvertently re-engaged the autopilot&mdash;which was now in go-around mode and began commanding a climb.</li>
+      <li>The pilots pushed the nose down manually to continue the approach. The autopilot simultaneously drove the trimmable horizontal stabilizer to full nose-up over 18 seconds. The two forces worked against each other.</li>
+      <li>The autopilot did not disengage when pilots applied opposing inputs. An Airbus service bulletin addressing exactly this scenario existed but was classified "recommended" rather than "mandatory." China Airlines had not installed it.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>264 of 271 people on board were killed. After the crash, the French DGAC issued an airworthiness directive making the service bulletin mandatory.</p>
+
+    <div class="lessons">
+      <p>Autopilot systems must not silently fight pilot inputs. "Recommended" safety fixes for known design flaws should be mandatory. The human must always be able to override automation clearly and immediately.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://en.wikipedia.org/wiki/China_Airlines_Flight_140">Wikipedia</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="chinook">
+  <div class="incident-header">
+    <h2>Chinook ZD576, Mull of Kintyre</h2>
+    <div class="incident-meta">
+      <span>June 2, 1994</span>
+      <span>Mull of Kintyre, Scotland</span>
+      <span class="deaths">29 dead</span>
+    </div>
+    <div class="tag">FADEC Software Anomalies</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A RAF Chinook HC.2 helicopter crashed into a hillside in fog, killing all 29 on board including senior Northern Ireland intelligence officials. The engine control software was known to be deeply flawed.</p>
+    <ul>
+      <li>The Chinook HC.2&rsquo;s Full Authority Digital Engine Control (FADEC) software had been partially reviewed by EDS-SCICON, who examined only 18% of the code (2,897 of 16,254 lines) and found 486 anomalies before abandoning the review entirely.</li>
+      <li>Documented problems included uncommanded engine run-up and run-down, and undemanded flight control movements. A September 1993 MoD memo described one anomaly as &ldquo;positively dangerous.&rdquo; A separate internal memo written the day of the crash stated that recommendations regarding FADEC software had &ldquo;been ignored.&rdquo;</li>
+      <li>The pilots were blamed for gross negligence. A 2011 Parliamentary review overturned this verdict, finding it unjustified given the known software deficiencies. The software was never proven to have caused this specific crash&mdash;but it could not be ruled out.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>All 25 passengers and 4 crew were killed. The two pilots, Flight Lieutenants Jonathan Tapper and Richard Cook, had their names cleared 17 years after their deaths.</p>
+
+    <div class="lessons">
+      <p>486 known anomalies in 18% of the code. The review was abandoned, not completed. Dead pilots cannot defend themselves. When software with known defects is deployed in safety-critical systems, the people who die may also be blamed for the crash.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.computerweekly.com/news/2240089594/Chinook-crash-critical-internal-memo-on-software-flaws">Computer Weekly</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="panama">
+  <div class="incident-header">
+    <h2>Panama Radiotherapy Overdoses</h2>
+    <div class="incident-meta">
+      <span>2000&ndash;2001</span>
+      <span>Panama City, Panama</span>
+      <span class="deaths">28 overdosed, 18&ndash;23 dead</span>
+    </div>
+    <div class="tag">Direction-Dependent Calculation</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>Treatment planning software (Multidata RTP/2) used to calculate Cobalt-60 radiation doses had a critical flaw in how it handled shielding blocks.</p>
+    <ul>
+      <li>The software only allowed four shielding blocks. Doctors needed five. They discovered they could enter all five as a single irregular block with a hole in the middle.</li>
+      <li>The software gave different dose calculations depending on which direction the outline of the hole was drawn. One direction: correct dose. The other direction: approximately double the necessary exposure.</li>
+      <li>No input validation warned that something was wrong. No sanity check flagged the anomalous results. The error went undetected for seven months.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>28 patients received overdoses of +10% to +105%. By 2005, at least 23 of the 28 had died, with at least 18 deaths attributed to radiation effects. Three medical physicists were charged with second-degree murder. Two were convicted and sentenced to four years in prison; the third received a lesser sentence with a fine.</p>
+
+    <div class="lessons">
+      <p>Multidata Systems International was permanently barred from manufacturing medical devices. Medical software must validate all input and flag anomalous results. Workarounds discovered by users can interact with software in ways no one predicted.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1114_scr.pdf">IAEA Report</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="patriot-2003">
+  <div class="incident-header">
+    <h2>Patriot Missile Fratricide, Iraq</h2>
+    <div class="incident-meta">
+      <span>March&ndash;April 2003</span>
+      <span>Iraq/Kuwait border</span>
+      <span class="deaths">3 dead</span>
+    </div>
+    <div class="tag">Automated Misclassification / Excess Autonomy</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>During the 2003 Iraq War, Patriot missile batteries shot down two friendly aircraft because the system&rsquo;s software misclassified them as incoming missiles.</p>
+    <ul>
+      <li>The automated target classification algorithm used overly broad criteria for identifying &ldquo;Anti-Radiation Missiles.&rdquo; Friendly aircraft matched the profile closely enough to trigger engagement.</li>
+      <li>The IFF (Identification Friend or Foe) interrogation system had low reliability due to electronic interference between closely-spaced batteries, generating false targets that were correlated with real aircraft.</li>
+      <li>On March 22, a Patriot battery shot down an RAF Tornado, killing Flight Lieutenants Kevin Main and David Williams. On April 2, a Patriot battery shot down a US Navy F/A-18C Hornet, killing Lt. Nathan White.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>Three allied aircrew were killed by their own air defense system&mdash;two in the Tornado (Main was the pilot, Williams the navigator) and one in the Hornet. The Defense Science Board found the Patriot had been given &ldquo;too much autonomy&rdquo; and that its automated functions were a contributing factor in misidentifying friend as foe.</p>
+
+    <div class="lessons">
+      <p>Automated weapons systems that cannot reliably distinguish friend from foe should not be given autonomous firing authority. The same Patriot system that failed to intercept a Scud in 1991 due to a software bug killed allied pilots in 2003 due to a different software flaw.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://spacenews.com/report-cites-patriot-autonomy-factor-friendly-fire-incidents/">SpaceNews</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="helios-522">
+  <div class="incident-header">
+    <h2>Helios Airways Flight 522</h2>
+    <div class="incident-meta">
+      <span>August 14, 2005</span>
+      <span>Near Grammatiko, Greece</span>
+      <span class="deaths">121 dead</span>
+    </div>
+    <div class="tag">Identical Alarms for Different Failures</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A Boeing 737-300 gradually depressurized after the cabin pressurization system was left in "manual" mode after maintenance. Everyone aboard slowly lost consciousness as the plane flew on autopilot for two hours.</p>
+    <ul>
+      <li>At 12,040 feet, the cabin altitude warning horn sounded. This horn produces the exact same sound as the takeoff configuration warning&mdash;an alarm that can only trigger on the ground. The captain apparently confused the two and never donned an oxygen mask.</li>
+      <li>As cabin pressure dropped, the crew became hypoxic and lost consciousness. The aircraft continued to its cruising altitude on autopilot.</li>
+      <li>Greek Air Force F-16 fighters intercepted and could see unconscious passengers through the windows. A flight attendant with a UK Commercial Pilot Licence, Andreas Prodromou, reached the cockpit but the engines flamed out from fuel exhaustion.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>All 121 people on board were killed. In 2011, the FAA required all 737-100 through -500 models to install additional cockpit warning lights to differentiate pressurization problems from takeoff configuration issues.</p>
+
+    <div class="lessons">
+      <p>Different emergencies must have distinct, unambiguous warnings. A single shared alarm sound for multiple failure modes is a dangerous design choice. A warning system that confuses rather than informs is worse than no warning at all.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://en.wikipedia.org/wiki/Helios_Airways_Flight_522">Wikipedia</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="epinal">
+  <div class="incident-header">
+    <h2>Epinal Radiotherapy Accident</h2>
+    <div class="incident-meta">
+      <span>2004&ndash;2005</span>
+      <span>Epinal, France</span>
+      <span class="deaths">24 severely overdosed, at least 12 dead</span>
+    </div>
+    <div class="tag">Procedural / Training Failure</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>24 prostate cancer patients received 20&ndash;30% more radiation than prescribed after the hospital switched from physical to dynamic wedges without adequate training or verification.</p>
+    <ul>
+      <li>In May 2004, the hospital switched wedge types for treatment delivery. The planning software calculated doses differently for each type, but staff continued to enter parameters as if using physical wedges while the machine delivered radiation using dynamic wedges.</li>
+      <li>Staff had not been adequately trained on the new technique. The English-language software manual had not been translated into French.</li>
+      <li>No independent system existed to verify that calculated doses matched delivered values. The systematic 20&ndash;28% overdose went undetected for over a year.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>At least 12 patients died from complications attributed to the overdoses across the broader incident, which affected nearly 450 patients in multiple cohorts. Many survivors suffered severe rectal and urinary damage. Two doctors and a radiophysicist were convicted of manslaughter. The two doctors were sentenced to four years (18 months non-suspended) with lifetime practice bans; the radiophysicist received 18 months in prison.</p>
+
+    <div class="lessons">
+      <p>The most severe radiotherapy accident in French history. Changing a treatment technique without retraining staff or verifying output is lethal negligence. Independent dose verification is essential. Software that accepts incompatible parameters without warning is complicit.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://pubmed.ncbi.nlm.nih.gov/17962063/">PubMed</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="air-france-447">
+  <div class="incident-header">
+    <h2>Air France Flight 447</h2>
+    <div class="incident-meta">
+      <span>June 1, 2009</span>
+      <span>Mid-Atlantic Ocean</span>
+      <span class="deaths">228 dead</span>
+    </div>
+    <div class="tag">Automation Paradox / Contradictory Alerts</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>An Airbus A330 crashed into the Atlantic after a cascade of automation failures left the pilots unable to understand what was happening to their aircraft.</p>
+    <ul>
+      <li>Ice crystals blocked the pitot tubes. The autopilot disconnected because it could no longer determine airspeed. Flight control law reverted from "Normal" (where the computer prevents exceeding safe parameters) to "Alternate" (where most protections are removed).</li>
+      <li>The stall warning created a perverse feedback loop: it sounded when pilots did the correct thing (push nose down, angle-of-attack decreases into the valid range), and went silent when they did the wrong thing (pull nose up, angle-of-attack exceeds the validity threshold, data declared implausible, warning suppressed).</li>
+      <li>The A330 uses non-coupled side-sticks. Neither pilot could see or feel what the other was doing.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>All 228 people on board were killed. The wreckage was not found for nearly two years, at a depth of approximately 3,980 meters. The aircraft had been in a full aerodynamic stall for approximately three and a half minutes.</p>
+
+    <div class="lessons">
+      <p>The automation paradox: the more reliable automation becomes, the less prepared humans are to take over when it fails. Warning systems must not give contradictory signals. The stall warning was technically correct at every individual moment and catastrophically misleading in aggregate.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.bea.aero/en/investigation-reports/notified-events/detail/event/accident-to-the-airbus-a330-203-registered-f-gzcp-operated-by-air-france-on-01-06-2009-in-the-atlantic-ocean/">BEA Final Report</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="toyota">
+  <div class="incident-header">
+    <h2>Toyota Unintended Acceleration</h2>
+    <div class="incident-meta">
+      <span>2000&ndash;2010</span>
+      <span>United States, worldwide</span>
+      <span class="deaths">~89 dead</span>
+    </div>
+    <div class="tag">Spaghetti Code / Task Death</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>Toyota vehicles experienced sudden, unintended acceleration where the throttle would open without driver input and resist braking. For years, Toyota blamed floor mats. Then experts examined the code.</p>
+    <ul>
+      <li>Expert Michael Barr spent 20 months reviewing Toyota's source code. An internal Toyota document from 2007 had already described the engine control application as &ldquo;spaghetti-like.&rdquo; Barr found 67 functions scoring above 50 on Cyclomatic Complexity (rated &ldquo;untestable&rdquo;) and 81,514 MISRA-C coding rule violations.</li>
+      <li>A critical software task controlled throttle, cruise control, and many failsafe functions. If this task died due to stack overflow, buffer overflow, or memory corruption&mdash;all possible given the code quality&mdash;the throttle could open with no software failsafe.</li>
+      <li>The system's watchdog timer, meant to detect crashes, was poorly implemented. The system lacked protection against single-bit memory flips from cosmic rays or EMI.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>NHTSA estimated at least 89 deaths and 57 injuries. Toyota recalled ~9 million vehicles and paid $1.2 billion to the DOJ to settle criminal charges of concealing safety defects.</p>
+
+    <div class="lessons">
+      <p>A jury found Toyota acted with "reckless disregard." Code quality in safety-critical systems is literally a life-or-death matter. A NASA study found "no electronic defect" but didn't review the full source. The independent expert who did found catastrophic flaws.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.edn.com/toyotas-killer-firmware-bad-design-and-its-consequences/">EDN: Toyota's Killer Firmware</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="wenzhou">
+  <div class="incident-header">
+    <h2>Wenzhou High-Speed Train Collision</h2>
+    <div class="incident-meta">
+      <span>July 23, 2011</span>
+      <span>Wenzhou, Zhejiang Province, China</span>
+      <span class="deaths">40 dead, 172 injured</span>
+    </div>
+    <div class="tag">Fail-Dangerous Signal Design</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A high-speed train rear-ended a stopped train at full speed because the signaling software violated the most fundamental rule in railway safety: when something fails, show red.</p>
+    <ul>
+      <li>A lightning strike burned out fuses in the signal assembly. Instead of defaulting to a &ldquo;stop&rdquo; indication&mdash;the standard fail-safe behavior for railway signaling worldwide&mdash;the LKD2-T1 train control system sent an erroneous &ldquo;track clear&rdquo; signal to dispatch.</li>
+      <li>The dispatch center showed the track section containing stopped train D3115 as unoccupied. Following train D301 was authorized to proceed at full speed into the same block.</li>
+      <li>The official investigation found &ldquo;serious design flaws&rdquo; in the signaling software. The Railway Research &amp; Design Institute had never organized a formal R&amp;D team for the LKD2-T1 system or conducted comprehensive testing.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>40 people were killed and 172 injured. Authorities initially attempted to bury the wreckage before the investigation was complete, provoking public outrage.</p>
+
+    <div class="lessons">
+      <p>Fail-safe is the oldest principle in railway signaling: if anything goes wrong, show a stop signal. The LKD2-T1 system did the opposite. A signal system that shows green when it should show red is not merely broken&mdash;it is actively lethal.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://en.wikipedia.org/wiki/Wenzhou_train_collision">Wikipedia</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="a400m">
+  <div class="incident-header">
+    <h2>Airbus A400M Acceptance Flight Crash</h2>
+    <div class="incident-meta">
+      <span>May 9, 2015</span>
+      <span>Near Seville, Spain</span>
+      <span class="deaths">4 dead, 2 seriously injured</span>
+    </div>
+    <div class="tag">Deleted Engine Configuration Data</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>A military transport aircraft lost power on three of four engines shortly after takeoff on its first production acceptance flight because critical software configuration files had been accidentally wiped during engine installation.</p>
+    <ul>
+      <li>During installation, technicians accidentally deleted the torque calibration parameter files from three of the four engines&rsquo; Electronic Control Units. Without this data, the ECUs could not correctly interpret engine sensor readings.</li>
+      <li>Without valid calibration data, the three affected engines&rsquo; power became frozen and unresponsive to throttle inputs. When the crew moved the throttles to flight idle attempting to manage the situation, the engines complied&mdash;and then locked at idle, unable to respond to any further commands.</li>
+      <li>Airbus was reportedly aware of the risk of calibration data being wiped during installation but had not implemented any safeguard to prevent it or detect it before flight.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>Four of the six crew members were killed. Two survived with serious injuries. Airbus confirmed that &ldquo;incorrectly installed engine control software&rdquo; caused the crash.</p>
+
+    <div class="lessons">
+      <p>A known risk with no safeguard is a decision to accept casualties. Engine control software that can be silently wiped during routine installation, with no pre-flight check to detect the absence, is a system designed to fail.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.computerworld.com/article/1625359/vital-engine-software-files-accidentally-wiped-linked-to-fatal-a400m-plane-crash.html">Computerworld</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="uber">
+  <div class="incident-header">
+    <h2>Uber Self-Driving Car Fatality</h2>
+    <div class="incident-meta">
+      <span>March 18, 2018</span>
+      <span>Tempe, Arizona</span>
+      <span class="deaths">1 dead</span>
+    </div>
+    <div class="tag">Classification Failure / Disabled Safety</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>An Uber self-driving test vehicle struck and killed Elaine Herzberg, 49, as she walked her bicycle across a road at night. She was the first known pedestrian killed by a self-driving vehicle.</p>
+    <ul>
+      <li>The system detected something in the road 5.6 seconds before impact but cycled the classification between &ldquo;other,&rdquo; &ldquo;vehicle,&rdquo; and &ldquo;bicycle.&rdquo; Each reclassification reset the object&rsquo;s predicted path, preventing the system from recognizing an imminent collision.</li>
+      <li>The system had no concept of "jaywalking pedestrian" as an object category. It was not designed to identify pedestrians outside of crosswalks.</li>
+      <li>Uber had disabled Volvo's built-in automatic emergency braking to prevent "erratic vehicle behavior." Uber's own system could not initiate emergency braking autonomously.</li>
+      <li>The sole safety driver was watching a video on her phone.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>Elaine Herzberg was killed. The NTSB found Uber's safety culture "inadequate"&mdash;the program lacked a formal safety plan, dedicated safety staff, and proper operating procedures.</p>
+
+    <div class="lessons">
+      <p>Autonomous systems must handle real-world edge cases, not just designed scenarios. Disabling existing safety systems is unconscionable. A single distracted safety driver is not a substitute for robust software. If your system can't classify what it's about to hit, it must stop.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx">NTSB Investigation</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="incident" id="737-max">
+  <div class="incident-header">
+    <h2>Boeing 737 MAX MCAS</h2>
+    <div class="incident-meta">
+      <span>2018&ndash;2019</span>
+      <span>Java Sea &amp; Ethiopia</span>
+      <span class="deaths">346 dead</span>
+    </div>
+    <div class="tag">Single Sensor / Hidden Automation</div>
+  </div>
+  <div class="incident-body">
+    <h3>What happened</h3>
+    <p>Two 737 MAX aircraft crashed within five months because a flight control system called MCAS repeatedly pushed the nose down based on a single faulty sensor, while pilots had no idea the system existed.</p>
+    <ul>
+      <li>MCAS relied on data from only one of two angle-of-attack sensors. If that sensor failed, MCAS activated on false data.</li>
+      <li>MCAS reactivated every 5 seconds after pilots manually corrected, creating a relentless tug-of-war.</li>
+      <li>Boeing did not disclose MCAS to pilots or airlines. It was not in the manual. It was not in the training. A software defect silently tied the AOA disagree alert&mdash;intended as a standard feature&mdash;to an optional indicator display, leaving it non-functional on roughly 80% of MAX aircraft. Boeing knew about this defect for over a year and told no one.</li>
+    </ul>
+
+    <h3>The dead</h3>
+    <p>189 on Lion Air Flight 610 (October 29, 2018). 157 on Ethiopian Airlines Flight 302 (March 10, 2019). No survivors in either crash. All 737 MAX aircraft were grounded worldwide for 20 months. Boeing paid $2.5 billion in penalties.</p>
+
+    <div class="lessons">
+      <p>Safety-critical systems must not rely on single points of failure. Automation must be transparent to its operators. A known software defect that disables a safety alert, left unpatched for over a year, is not an accident&mdash;it is a choice. Boeing prioritized speed-to-market over the lives of 346 people.</p>
+    </div>
+
+    <div class="sources">
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7351545/">PMC: Lessons for Engineering Ethics</a>
+    </div>
+  </div>
+</section>
+
+
+<section class="themes" id="themes">
+  <h2>Recurring Patterns</h2>
+  <div class="theme-grid">
+    <div class="theme-card">
+      <h3>Software as sole safety net</h3>
+      <p>The Therac-25 removed hardware interlocks. Boeing MCAS lacked sensor redundancy. When software is the only barrier between the user and catastrophe, the software must be perfect. Software is never perfect.</p>
+    </div>
+    <div class="theme-card">
+      <h3>The automation paradox</h3>
+      <p>Air France 447 and China Airlines 140 demonstrate that the more reliable automation becomes, the less prepared humans are to take over when it fails.</p>
+    </div>
+    <div class="theme-card">
+      <h3>Warnings that confuse</h3>
+      <p>Helios 522's identical alarm sounds. Therac-25's meaningless codes. Air France 447's contradictory stall warnings. A warning system that confuses is worse than none.</p>
+    </div>
+    <div class="theme-card">
+      <h3>Fail-dangerous defaults</h3>
+      <p>Wenzhou's signal system showed green when it should have shown red. The A400M had no pre-flight check for missing engine data. LASCAD launched with 81 known bugs. Systems that fail open instead of fail-safe kill people.</p>
+    </div>
+    <div class="theme-card">
+      <h3>Manufacturer denial</h3>
+      <p>AECL denied Therac-25 could overdose. Boeing concealed MCAS. Toyota fought unintended acceleration claims for years. Air New Zealand blamed the pilots of Flight 901. The dead cannot defend themselves.</p>
+    </div>
+    <div class="theme-card">
+      <h3>Known bugs, deployed anyway</h3>
+      <p>Chinook ZD576's FADEC had 486 known anomalies. LASCAD launched with 81 known bugs. The Patriot's drift was reported two weeks before Dhahran. Deploying known-defective software in safety-critical systems is a decision to accept casualties.</p>
+    </div>
+    <div class="theme-card">
+      <h3>Excess autonomy</h3>
+      <p>The Patriot system in 2003 was given autonomous firing authority it could not exercise responsibly. Uber's self-driving car could not brake autonomously. Too much autonomy and too little autonomy can both be lethal.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>This site exists to remind us that software safety matters. Every entry represents real people.</p>
+  <p>Information sourced from NTSB, BEA, IAEA, GAO, and peer-reviewed investigations.</p>
+  <p><a href="https://github.com/chazu/therac-25-club">Contribute on GitHub</a></p>
+</footer>
+
+</body>
+</html>
